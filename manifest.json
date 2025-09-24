@@ -1,0 +1,15 @@
+{
+  "name": "Bazooka Boy Archery",
+  "short_name": "Archery Game",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#87CEEB",
+  "theme_color": "#87CEEB",
+  "icons": [
+    {
+      "src": "assets/images/arrow.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

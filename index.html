@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Bazooka Boy Game</title>
+    <meta name="description" content="A fun archery game inspired by Bazooka Boy">
+    <meta name="theme-color" content="#87CEEB">
+    <link rel="icon" href="assets/images/arrow.svg" type="image/svg+xml">
+    <link rel="manifest" href="manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Bazooka Boy">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: none;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, #87CEEB, #E0F7FA);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            position: fixed;
+            top: 0;
+            left: 0;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+        }
+        
+        #gameContainer {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            user-select: none;
+        }
+        
+        #gameUI {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            color: white;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+            background: rgba(0,0,0,0.3);
+            padding: 12px 18px;
+            border-radius: 12px;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        #score, #moves {
+            font-size: 20px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        #levelIndicator {
+            font-size: 18px;
+            color: #FFD700;
+            display: flex;
+            align-items: center;
+        }
+        
+        .ui-icon {
+            margin-right: 8px;
+            font-size: 20px;
+        }
+        
+        #message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 30px 45px;
+            border-radius: 20px;
+            font-size: 32px;
+            display: none;
+            z-index: 100;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(0,0,0,0.7);
+            border: 3px solid #FFD700;
+            min-width: 320px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            max-width: 90%;
+        }
+        
+        #message button {
+            background: linear-gradient(to bottom, #4CAF50, #2E7D32);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 20px;
+            border-radius: 30px;
+            margin-top: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+            width: 100%;
+        }
+        
+        #message button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.4);
+        }
+        
+        #message button:active {
+            transform: translateY(1px);
+        }
+        
+        #gameArea {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .bow {
+            transform-origin: 0 100px;
+            cursor: pointer;
+            z-index: 5;
+        }
+        
+        .arrow {
+            transform-origin: 0 5;
+            z-index: 4;
+        }
+        
+        .target {
+            cursor: pointer;
+            z-index: 3;
+        }
+        
+        .obstacle {
+            fill: #8B4513;
+            stroke: #5D2906;
+            stroke-width: 2;
+            z-index: 2;
+        }
+        
+        #powerMeter {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 250px;
+            height: 25px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 12px;
+            overflow: hidden;
+            z-index: 10;
+            display: none;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        #powerFill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, #4CAF50, #FFC107, #F44336);
+            border-radius: 10px;
+            transition: width 0.1s;
+        }
+        
+        #instructions {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            text-align: center;
+            font-size: 16px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+            background: rgba(0,0,0,0.4);
+            padding: 12px 20px;
+            border-radius: 30px;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.2);
+            max-width: 90%;
+            font-weight: 500;
+            z-index: 10;
+        }
+        
+        /* Mobile-specific styles */
+        @media (max-width: 768px) {
+            #gameUI {
+                top: 15px;
+                left: 15px;
+                padding: 10px 15px;
+            }
+            
+            #score, #moves {
+                font-size: 18px;
+                margin-bottom: 6px;
+            }
+            
+            #levelIndicator {
+                font-size: 16px;
+            }
+            
+            #message {
+                font-size: 26px;
+                padding: 25px 35px;
+                min-width: 280px;
+            }
+            
+            #message button {
+                padding: 12px 25px;
+                font-size: 18px;
+            }
+            
+            #powerMeter {
+                width: 200px;
+                height: 20px;
+                bottom: 30px;
+            }
+            
+            #instructions {
+                font-size: 14px;
+                bottom: 60px;
+                padding: 10px 18px;
+            }
+        }
+        
+        /* Small mobile devices */
+        @media (max-width: 480px) {
+            #gameUI {
+                top: 10px;
+                left: 10px;
+                padding: 8px 12px;
+            }
+            
+            #score, #moves {
+                font-size: 16px;
+                margin-bottom: 5px;
+            }
+            
+            #levelIndicator {
+                font-size: 14px;
+            }
+            
+            #message {
+                font-size: 22px;
+                padding: 20px 30px;
+                min-width: 250px;
+            }
+            
+            #powerMeter {
+                width: 180px;
+                height: 18px;
+            }
+            
+            #instructions {
+                font-size: 13px;
+                bottom: 50px;
+                padding: 8px 15px;
+            }
+        }
+        
+        /* Telegram Mini App specific styles */
+        .tg-mini-app {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+        
+        /* Safe area insets for mobile devices */
+        @supports (padding: max(0px)) {
+            #gameUI {
+                padding-top: max(12px, env(safe-area-inset-top));
+                padding-left: max(18px, env(safe-area-inset-left));
+            }
+        }
+        
+        /* Ensure targets are always visible */
+        .target image {
+            pointer-events: bounding-box;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <div id="gameUI">
+            <div id="score"><span class="ui-icon">⭐</span> Score: <span id="scoreValue">0</span></div>
+            <div id="moves"><span class="ui-icon">🏹</span> Arrows: <span id="movesValue">10</span></div>
+            <div id="levelIndicator"><span class="ui-icon">🏆</span> Level: <span id="levelValue">1</span></div>
+        </div>
+        <div id="message">
+            <div id="messageText">Level 1: Hit the target!</div>
+            <button id="continueButton">Continue</button>
+        </div>
+        <div id="powerMeter">
+            <div id="powerFill"></div>
+        </div>
+        <div id="instructions">Drag backward from the bow to aim and set power</div>
+        <svg id="gameArea" width="100%" height="100%">
+            <!-- Game elements will be added here by JavaScript -->
+        </svg>
+    </div>
+
+    <!-- Using GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="game.js"></script>
+    
+    <!-- Telegram Web App script -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</body>
+</html>
