@@ -91,13 +91,9 @@ To deploy this as a Telegram Mini App:
 3. Provide the HTTPS URL to your `index.html` file
 4. Configure the app settings as needed
 
-## Customization
+## Author
 
-You can customize the game by modifying:
-
-- `game.js` - Game mechanics and logic
-- SVG files in `assets/images/` - Graphics
-- CSS in `index.html` - Styling and layout
+- GitHub: [@antontuzov](https://github.com/antontuzov)
 
 ## Technical Details
 
